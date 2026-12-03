@@ -84,6 +84,31 @@ func TestAutomatonArgumentAcceptsSeedPositions(t *testing.T) {
 	}
 }
 
+func TestAutomatonArgumentUsesRandomRuleWithOnlySeedPosition(t *testing.T) {
+	tests := []struct {
+		argument string
+		want     elementary.SeedPosition
+	}{
+		{"left", elementary.SeedLeft},
+		{"center", elementary.SeedCenter},
+		{"right", elementary.SeedRight},
+	}
+
+	for _, test := range tests {
+		got, err := automatonArgument([]string{test.argument}, func(int) int { return 30 })
+
+		if err != nil {
+			t.Errorf("%q: got error %v, want valid", test.argument, err)
+		}
+		if got.name != "30" {
+			t.Errorf("%q: got rule %q, want %q", test.argument, got.name, "30")
+		}
+		if got.seedPosition != test.want {
+			t.Errorf("%q: got seed position %v, want %v", test.argument, got.seedPosition, test.want)
+		}
+	}
+}
+
 func TestAutomatonArgumentRejectsUnknownAutomata(t *testing.T) {
 	for _, argument := range []string{"forest-fire", "-1", "256"} {
 		got, err := automatonArgument([]string{argument}, nil)

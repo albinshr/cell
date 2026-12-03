@@ -14,7 +14,7 @@ import (
 
 var version = "dev"
 
-const synopsis = "usage: cell [life|0-255 [left|center|right]]"
+const synopsis = "usage: cell [life | [0-255] [left|center|right]]"
 
 const help = synopsis + `
 
@@ -81,6 +81,11 @@ func automatonArgument(arguments []string, randomInt func(int) int) (automatonSe
 	}
 
 	argument := arguments[0]
+	if position, ok := parseSeedPosition(argument); ok && len(arguments) == 1 {
+		selection.name = strconv.Itoa(randomInt(256))
+		selection.seedPosition = position
+		return selection, nil
+	}
 	if argument == "life" {
 		selection.name = argument
 		if len(arguments) == 2 {
