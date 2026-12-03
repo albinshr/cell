@@ -6,16 +6,19 @@
 
 `cell` turns simple rules into moving patterns. Run a random elementary automaton, choose any Wolfram rule from 0-255, or watch Conway's Game of Life. It draws with Braille dots, resizes with your terminal, and accelerates as the pattern develops.
 
-[Watch the higher-quality demo video](assets/cell-demo.mp4).
+## Installation
 
-## Try it
+### Homebrew
+
+```sh
+brew install albinshr/tap/cell
+```
+
+### Go
 
 ```sh
 go install github.com/albinshr/cell@latest
-cell 30
 ```
-
-Press `q` or `Ctrl-C` to quit.
 
 ## Commands
 
@@ -28,20 +31,6 @@ Press `q` or `Ctrl-C` to quit.
 | `cell life` | Conway's Game of Life |
 | `cell --help` | Usage |
 | `cell --version` | Version |
-
-## Installation
-
-### Go
-
-```sh
-go install github.com/albinshr/cell@latest
-```
-
-### Homebrew
-
-```sh
-brew install albinshr/tap/cell
-```
 
 ### Release binaries
 
