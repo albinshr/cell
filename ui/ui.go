@@ -8,13 +8,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/albinshr/cell/legend"
 	"golang.org/x/term"
 )
 
 const (
 	initialTicksPerSecond = 8
-	maximumTicksPerSecond = 60
+	maximumTicksPerSecond = 30
 
 	speedupPerStepNumerator   = 101
 	speedupPerStepDenominator = 100
@@ -75,7 +74,7 @@ func (p *tickPacer) next() time.Duration {
 }
 
 type transitionProvider interface {
-	Transitions() [8]legend.Transition
+	Transitions() [8]bool
 }
 
 // Braille dots are numbered:
@@ -241,14 +240,17 @@ func writeHelp(frame *strings.Builder, terminalRows, terminalColumns int, grid G
 	writeLimited(frame, helpLine, terminalColumns)
 }
 
-func ruleTransitionLegend(transitions [8]legend.Transition) string {
+func ruleTransitionLegend(outputs [8]bool) string {
 	var legendText strings.Builder
 
-	for i, transition := range transitions {
+	for i, output := range outputs {
 		if i != 0 {
 			legendText.WriteByte(' ')
 		}
-		writeTransition(&legendText, transition.Neighborhood, transition.Output)
+
+		value := 7 - i
+		neighborhood := [3]bool{value&4 != 0, value&2 != 0, value&1 != 0}
+		writeTransition(&legendText, neighborhood, output)
 	}
 
 	return legendText.String()

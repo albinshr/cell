@@ -159,25 +159,13 @@ func TestRule30WritesKnownFirstGeneration(t *testing.T) {
 	}
 }
 
-func TestTransitionsUseWolframNeighborhoodOrder(t *testing.T) {
-	grid := NewElementary(5, 3, 0)
-	transitions := grid.Transitions()
-
-	if transitions[0].Neighborhood != [3]bool{true, true, true} {
-		t.Errorf("first neighborhood: got %v", transitions[0].Neighborhood)
-	}
-	if transitions[7].Neighborhood != [3]bool{false, false, false} {
-		t.Errorf("last neighborhood: got %v", transitions[7].Neighborhood)
-	}
-}
-
 func TestRule30ReportsKnownOutputs(t *testing.T) {
 	grid := NewElementary(5, 3, 30)
 	want := [8]bool{false, false, false, true, true, true, true, false}
 
-	for i, transition := range grid.Transitions() {
-		if transition.Output != want[i] {
-			t.Errorf("output %d: got %t, want %t", i, transition.Output, want[i])
+	for i, output := range grid.Transitions() {
+		if output != want[i] {
+			t.Errorf("output %d: got %t, want %t", i, output, want[i])
 		}
 	}
 }

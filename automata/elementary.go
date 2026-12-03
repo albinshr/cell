@@ -1,7 +1,5 @@
 package automata
 
-import "github.com/albinshr/cell/legend"
-
 type Elementary struct {
 	width      int
 	height     int
@@ -154,16 +152,12 @@ func (g *Elementary) Step() {
 	g.writeVisibleRow(g.height - 1)
 }
 
-func (g *Elementary) Transitions() [8]legend.Transition {
-	transitions := [8]legend.Transition{}
+func (g *Elementary) Transitions() [8]bool {
+	transitions := [8]bool{}
 
 	for i := range transitions {
 		value := 7 - i
-		neighborhood := [3]bool{value&4 != 0, value&2 != 0, value&1 != 0}
-		transitions[i] = legend.Transition{
-			Neighborhood: neighborhood,
-			Output:       g.child(neighborhood[0], neighborhood[1], neighborhood[2]),
-		}
+		transitions[i] = g.child(value&4 != 0, value&2 != 0, value&1 != 0)
 	}
 
 	return transitions

@@ -1,13 +1,9 @@
 package ui
 
-import (
-	"testing"
-
-	"github.com/albinshr/cell/legend"
-)
+import "testing"
 
 func TestRuleTransitionLegendShowsDeadOutputs(t *testing.T) {
-	got := ruleTransitionLegend(testTransitions([8]bool{}))
+	got := ruleTransitionLegend([8]bool{})
 	want := "■■■→□ ■■□→□ ■□■→□ ■□□→□ □■■→□ □■□→□ □□■→□ □□□→□"
 
 	if got != want {
@@ -21,7 +17,7 @@ func TestRuleTransitionLegendShowsLiveOutputs(t *testing.T) {
 		outputs[i] = true
 	}
 
-	got := ruleTransitionLegend(testTransitions(outputs))
+	got := ruleTransitionLegend(outputs)
 	want := "■■■→■ ■■□→■ ■□■→■ ■□□→■ □■■→■ □■□→■ □□■→■ □□□→■"
 
 	if got != want {
@@ -59,18 +55,4 @@ func TestTickPacerCapsAtMaximumSpeed(t *testing.T) {
 	if interval != minimumTickInterval {
 		t.Errorf("interval = %v, want capped at %v", interval, minimumTickInterval)
 	}
-}
-
-func testTransitions(outputs [8]bool) [8]legend.Transition {
-	transitions := [8]legend.Transition{}
-
-	for i, output := range outputs {
-		value := 7 - i
-		transitions[i] = legend.Transition{
-			Neighborhood: [3]bool{value&4 != 0, value&2 != 0, value&1 != 0},
-			Output:       output,
-		}
-	}
-
-	return transitions
 }
