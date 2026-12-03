@@ -8,14 +8,6 @@
 
 ## Install
 
-### Install script
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/albinshr/cell/main/install.sh | sh
-```
-
-Verifies the checksum and installs to `~/.local/bin`. Set `CELL_INSTALL_DIR` to install elsewhere.
-
 ### Homebrew
 
 ```sh
@@ -23,6 +15,14 @@ brew install albinshr/tap/cell
 ```
 
 If macOS asks for a keychain password during install, click Deny. Homebrew is only looking for an optional GitHub login and the install still works.
+
+### Install script
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/albinshr/cell/main/install.sh | sh
+```
+
+Verifies the checksum and installs to `~/.local/bin`. Set `CELL_INSTALL_DIR` to install elsewhere.
 
 ### Go
 
