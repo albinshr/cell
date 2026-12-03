@@ -6,6 +6,12 @@
 
 `cell` turns simple rules into moving patterns. Run a random elementary automaton, pick any Wolfram rule from 0-255, or watch Conway's Game of Life. It draws with Braille dots, follows your terminal when it resizes, and speeds up as the pattern grows.
 
+## Try
+
+```plaintext
+cell 30
+```
+
 ## Install
 
 ### Homebrew
@@ -44,18 +50,15 @@ go install .
 cell [life | [0-255] [left|center|right]]
 ```
 
-| Command          | What it runs                              |
-| ---------------- | ----------------------------------------- |
-| `cell`           | A random elementary rule from 0-255       |
-| `cell 30`        | Wolfram elementary rule 30                |
-| `cell 90`        | Rule 90, with its sharp fractal triangles |
-| `cell 110`       | Rule 110, dense and unpredictable         |
-| `cell right`     | A random rule seeded at the right edge    |
-| `cell 30 right`  | Rule 30 seeded at the right edge          |
-| `cell 110 left`  | Rule 110 seeded at the left edge          |
-| `cell life`      | Conway's Game of Life                     |
-| `cell --help`    | Usage                                     |
-| `cell --version` | Version                                   |
+| Command          | What it runs                        |
+| ---------------- | ----------------------------------- |
+| `cell`           | A random elementary rule from 0-255 |
+| `cell 30`        | Wolfram elementary rule 30          |
+| `cell 30 right`  | Rule 30 seeded at the right edge    |
+| `cell 110 left`  | Rule 110 seeded at the left edge    |
+| `cell life`      | Conway's Game of Life               |
+| `cell --help`    | Usage                               |
+| `cell --version` | Version                             |
 
 Elementary rules take an optional position, `left`, `center`, or `right`, which sets where the single starting cell goes. It defaults to `center`. Leave out the rule number to get a random rule. `cell life` takes no position.
 
