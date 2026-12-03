@@ -8,12 +8,19 @@ import (
 	"strings"
 	"time"
 
+	"github.com/albinshr/cell/legend"
 	"golang.org/x/term"
 )
 
 const (
-	ticksPerSecond = 8
-	tickInterval   = time.Second / ticksPerSecond
+	initialTicksPerSecond = 8
+	maximumTicksPerSecond = 60
+
+	speedupPerStepNumerator   = 101
+	speedupPerStepDenominator = 100
+
+	initialTickInterval = time.Second / initialTicksPerSecond
+	minimumTickInterval = time.Second / maximumTicksPerSecond
 
 	deadCell = " "
 
@@ -21,7 +28,7 @@ const (
 	resetColor = "\x1b[7m"
 
 	helpText  = "q quit"
-	helpLines = 2
+	helpLines = 1
 
 	enterScreen = "\x1b[?1049h\x1b[?25l\x1b[2J"
 	exitScreen  = "\x1b[?25h\x1b[?1049l"
@@ -44,6 +51,32 @@ type Grid interface {
 
 // GridFactory creates an automaton that fits the current terminal.
 type GridFactory func(width, height int) Grid
+
+type tickPacer struct {
+	interval time.Duration
+}
+
+func newTickPacer() tickPacer {
+	return tickPacer{interval: initialTickInterval}
+}
+
+func (p *tickPacer) next() time.Duration {
+	interval := p.interval
+	if interval <= minimumTickInterval {
+		return minimumTickInterval
+	}
+
+	p.interval = interval * speedupPerStepDenominator / speedupPerStepNumerator
+	if p.interval < minimumTickInterval {
+		p.interval = minimumTickInterval
+	}
+
+	return interval
+}
+
+type transitionProvider interface {
+	Transitions() [8]legend.Transition
+}
 
 // Braille dots are numbered:
 // 1 4
@@ -85,8 +118,9 @@ func Run(newGrid GridFactory) error {
 	grid := newGrid(width, height)
 	screen := &renderer{}
 	keys := readKeys()
-	ticker := time.NewTicker(tickInterval)
-	defer ticker.Stop()
+	pacer := newTickPacer()
+	timer := time.NewTimer(pacer.next())
+	defer timer.Stop()
 
 	screen.render(grid, showHelp)
 
@@ -96,7 +130,9 @@ func Run(newGrid GridFactory) error {
 			if !ok || key == 'q' || key == ctrlC {
 				return nil
 			}
-		case <-ticker.C:
+		case <-timer.C:
+			timer.Reset(pacer.next())
+
 			width, height, showHelp, err := boardSize()
 			if err != nil {
 				return err
@@ -186,11 +222,62 @@ func (r *renderer) render(grid Grid, showHelp bool) {
 	frame.WriteString(resetColor)
 
 	if redrawAll && showHelp {
-		writeCursorPosition(frame, terminalRows+helpLines, 1)
-		frame.WriteString(helpText)
+		writeHelp(frame, terminalRows, terminalColumns, grid)
 	}
 
 	os.Stdout.WriteString(frame.String())
+}
+
+func writeHelp(frame *strings.Builder, terminalRows, terminalColumns int, grid Grid) {
+	transitions, hasTransitions := grid.(transitionProvider)
+	legendSeparator := " "
+
+	helpLine := helpText
+	if hasTransitions {
+		helpLine = helpText + legendSeparator + ruleTransitionLegend(transitions.Transitions())
+	}
+
+	writeCursorPosition(frame, terminalRows+helpLines, 1)
+	writeLimited(frame, helpLine, terminalColumns)
+}
+
+func ruleTransitionLegend(transitions [8]legend.Transition) string {
+	var legendText strings.Builder
+
+	for i, transition := range transitions {
+		if i != 0 {
+			legendText.WriteByte(' ')
+		}
+		writeTransition(&legendText, transition.Neighborhood, transition.Output)
+	}
+
+	return legendText.String()
+}
+
+func writeTransition(legendText *strings.Builder, inputs [3]bool, output bool) {
+	for _, input := range inputs {
+		writeLegendCell(legendText, input)
+	}
+	legendText.WriteRune('→')
+	writeLegendCell(legendText, output)
+}
+
+func writeLegendCell(legendText *strings.Builder, alive bool) {
+	if alive {
+		legendText.WriteRune('■')
+	} else {
+		legendText.WriteRune('□')
+	}
+}
+
+func writeLimited(frame *strings.Builder, text string, width int) {
+	for _, symbol := range text {
+		if width == 0 {
+			return
+		}
+		frame.WriteRune(symbol)
+		width--
+	}
 }
 
 func writeCursorPosition(frame *strings.Builder, row, column int) {

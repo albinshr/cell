@@ -5,12 +5,17 @@ import (
 	"os"
 	"strconv"
 
+	"github.com/albinshr/cell/automata"
 	"github.com/albinshr/cell/life"
 	"github.com/albinshr/cell/ui"
 )
 
 func main() {
-	if len(os.Args) == 1 || (len(os.Args) == 2 && os.Args[1] == "life") {
+	if len(os.Args) > 2 {
+		usage()
+	}
+
+	if len(os.Args) == 1 || os.Args[1] == "life" {
 		if err := ui.Run(newLife); err != nil {
 			fmt.Fprintf(os.Stderr, "cell: %v\n", err)
 			os.Exit(1)
@@ -18,13 +23,22 @@ func main() {
 		return
 	}
 
-	if len(os.Args) == 2 {
-		if rule, ok := parseRule(os.Args[1]); ok {
-			fmt.Fprintf(os.Stderr, "cell: rule %d is not implemented yet\n", rule)
+	if rule, ok := parseRule(os.Args[1]); ok {
+		newElementary := func(width, height int) ui.Grid {
+			return automata.NewElementary(width, height, rule)
+		}
+
+		if err := ui.Run(newElementary); err != nil {
+			fmt.Fprintf(os.Stderr, "cell: %v\n", err)
 			os.Exit(1)
 		}
+		return
 	}
 
+	usage()
+}
+
+func usage() {
 	fmt.Fprintln(os.Stderr, "usage: cell [life|0-255]")
 	os.Exit(2)
 }
