@@ -4,9 +4,9 @@
 
 ![cell running rule 30 and Conway's Game of Life](assets/cell-demo.gif)
 
-`cell` turns simple rules into moving patterns. Run a random elementary automaton, choose any Wolfram rule from 0-255, or watch Conway's Game of Life. It draws with Braille dots, resizes with your terminal, and accelerates as the pattern develops.
+`cell` turns simple rules into moving patterns. Run a random elementary automaton, pick any Wolfram rule from 0-255, or watch Conway's Game of Life. It draws with Braille dots, follows your terminal when it resizes, and speeds up as the pattern grows.
 
-## Installation
+## Install
 
 ### Homebrew
 
@@ -20,18 +20,6 @@ brew install albinshr/tap/cell
 go install github.com/albinshr/cell@latest
 ```
 
-## Commands
-
-| Command | What it runs |
-| --- | --- |
-| `cell` | A random elementary rule from 0-255 |
-| `cell 30` | Wolfram elementary rule 30 |
-| `cell 90` | Rule 90, with its sharp fractal triangles |
-| `cell 110` | Rule 110, dense and unpredictable |
-| `cell life` | Conway's Game of Life |
-| `cell --help` | Usage |
-| `cell --version` | Version |
-
 ### Release binaries
 
 Download the latest archive for your operating system from [GitHub Releases](https://github.com/albinshr/cell/releases), extract it, and move `cell` somewhere in your `PATH`.
@@ -44,6 +32,34 @@ cd cell
 go install .
 ```
 
+## Usage
+
+```
+cell [life|0-255 [left|center|right]]
+```
+
+| Command          | What it runs                              |
+| ---------------- | ----------------------------------------- |
+| `cell`           | A random elementary rule from 0-255       |
+| `cell 30`        | Wolfram elementary rule 30                |
+| `cell 90`        | Rule 90, with its sharp fractal triangles |
+| `cell 110`       | Rule 110, dense and unpredictable         |
+| `cell 30 right`  | Rule 30 seeded at the right edge          |
+| `cell 110 left`  | Rule 110 seeded at the left edge          |
+| `cell life`      | Conway's Game of Life                     |
+| `cell --help`    | Usage                                     |
+| `cell --version` | Version                                   |
+
+Elementary rules take an optional second argument, `left`, `center`, or `right`, which sets where the single starting cell goes. It defaults to `center`. `cell life` takes no position.
+
+## Controls
+
+Press `q` or `Ctrl-C` to quit.
+
 ## Why?
 
 It looks cool and I was bored
+
+## License
+
+[MIT](LICENSE)

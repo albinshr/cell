@@ -23,10 +23,13 @@ const (
 
 	deadCell = " "
 
-	cellColor  = "\x1b[0m"
-	resetColor = "\x1b[7m"
+	plainCellStyle = "\x1b[0m"
+	colorCellStyle = "\x1b[0;32m"
+	statusStyle    = "\x1b[0;7m"
+	resetStyle     = "\x1b[0m"
 
-	helpText  = "q quit"
+	helpText  = " q quit"
+	helpGap   = "   "
 	helpLines = 1
 
 	enterScreen = "\x1b[?1049h\x1b[?25l\x1b[2J"
@@ -88,6 +91,7 @@ var brailleDotBits = [brailleWidth][brailleHeight]int{
 }
 
 type renderer struct {
+	style    string
 	rows     int
 	columns  int
 	previous []int
@@ -115,7 +119,7 @@ func Run(newGrid GridFactory) error {
 	defer fmt.Print(exitScreen)
 
 	grid := newGrid(width, height)
-	screen := &renderer{}
+	screen := &renderer{style: cellStyle(os.Getenv("NO_COLOR"))}
 	keys := readKeys()
 	pacer := newTickPacer()
 	timer := time.NewTimer(pacer.next())
@@ -179,7 +183,7 @@ func (r *renderer) render(grid Grid, showHelp bool) {
 
 	frame := &r.frame
 	frame.Reset()
-	frame.WriteString(cellColor)
+	frame.WriteString(r.style)
 	wroteCells := false
 
 	for terminalY := 0; terminalY < terminalRows; terminalY++ {
@@ -218,26 +222,47 @@ func (r *renderer) render(grid Grid, showHelp bool) {
 		return
 	}
 
-	frame.WriteString(resetColor)
-
 	if redrawAll && showHelp {
+		frame.WriteString(statusStyle)
 		writeHelp(frame, terminalRows, terminalColumns, grid)
 	}
+
+	frame.WriteString(resetStyle)
 
 	os.Stdout.WriteString(frame.String())
 }
 
 func writeHelp(frame *strings.Builder, terminalRows, terminalColumns int, grid Grid) {
-	transitions, hasTransitions := grid.(transitionProvider)
-	legendSeparator := " "
+	writeCursorPosition(frame, terminalRows+helpLines, 1)
+	writeLimited(frame, helpLine(grid), terminalColumns)
+}
 
-	helpLine := helpText
-	if hasTransitions {
-		helpLine = helpText + legendSeparator + ruleTransitionLegend(transitions.Transitions())
+func helpLine(grid Grid) string {
+	transitions, hasTransitions := grid.(transitionProvider)
+	if !hasTransitions {
+		return helpText + " "
 	}
 
-	writeCursorPosition(frame, terminalRows+helpLines, 1)
-	writeLimited(frame, helpLine, terminalColumns)
+	outputs := transitions.Transitions()
+	return helpText + helpGap + "rule " + strconv.Itoa(ruleNumber(outputs)) + helpGap + ruleTransitionLegend(outputs) + " "
+}
+
+// cellStyle colors live cells unless NO_COLOR is set to a non-empty value.
+func cellStyle(noColor string) string {
+	if noColor != "" {
+		return plainCellStyle
+	}
+	return colorCellStyle
+}
+
+func ruleNumber(outputs [8]bool) int {
+	rule := 0
+	for i, output := range outputs {
+		if output {
+			rule |= 1 << (7 - i)
+		}
+	}
+	return rule
 }
 
 func ruleTransitionLegend(outputs [8]bool) string {

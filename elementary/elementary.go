@@ -16,14 +16,29 @@ type bitRow struct {
 	offset int
 }
 
+// SeedPosition selects the visible column of the single live cell in the
+// first generation.
+type SeedPosition int
+
+const (
+	SeedCenter SeedPosition = iota
+	SeedLeft
+	SeedRight
+)
+
 func New(width, height, rule int) *Elementary {
+	return NewWithSeed(width, height, rule, SeedCenter)
+}
+
+// NewWithSeed is like New but places the seed cell at the given position.
+func NewWithSeed(width, height, rule int, position SeedPosition) *Elementary {
 	grid := &Elementary{
 		width:      width,
 		height:     height,
 		cells:      make([]bool, width*height),
 		generation: 1,
 		rule:       rule,
-		row:        seedRow(),
+		row:        seedRow(seedX(width, position)),
 	}
 
 	if width > 0 && height > 0 {
@@ -33,10 +48,24 @@ func New(width, height, rule int) *Elementary {
 	return grid
 }
 
-func seedRow() bitRow {
+// seedX returns the world x of the seed cell. Screen columns map to world
+// x - width/2, so left is column 0 and right is column width-1.
+func seedX(width int, position SeedPosition) int {
+	switch position {
+	case SeedLeft:
+		return -width / 2
+	case SeedRight:
+		return (width - 1) / 2
+	default:
+		return 0
+	}
+}
+
+func seedRow(x int) bitRow {
 	row := bitRow{
 		words:  make([]uint64, 1),
 		length: 1,
+		offset: x,
 	}
 	row.setBit(0)
 	return row

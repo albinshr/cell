@@ -186,3 +186,73 @@ func BenchmarkStepSimulationRule30(b *testing.B) {
 		grid.stepSimulation()
 	}
 }
+
+func TestSeedPositionsWriteVisibleEdges(t *testing.T) {
+	tests := []struct {
+		name     string
+		width    int
+		position SeedPosition
+		wantX    int
+	}{
+		{"left odd width", 5, SeedLeft, 0},
+		{"center odd width", 5, SeedCenter, 2},
+		{"right odd width", 5, SeedRight, 4},
+		{"left even width", 4, SeedLeft, 0},
+		{"center even width", 4, SeedCenter, 2},
+		{"right even width", 4, SeedRight, 3},
+		{"left width 2", 2, SeedLeft, 0},
+		{"center width 2", 2, SeedCenter, 1},
+		{"right width 2", 2, SeedRight, 1},
+		{"left width 1", 1, SeedLeft, 0},
+		{"center width 1", 1, SeedCenter, 0},
+		{"right width 1", 1, SeedRight, 0},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			grid := NewWithSeed(test.width, 1, 30, test.position)
+			assertOnlyAlive(t, grid, 0, test.wantX)
+		})
+	}
+}
+
+func TestSeedPositionsSurviveStep(t *testing.T) {
+	// Rule 4 maps only neighborhood 010 to alive, so a lone cell stays put.
+	tests := []struct {
+		name     string
+		position SeedPosition
+		wantX    int
+	}{
+		{"left", SeedLeft, 0},
+		{"center", SeedCenter, 2},
+		{"right", SeedRight, 4},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			grid := NewWithSeed(5, 2, 4, test.position)
+			grid.Step()
+			assertOnlyAlive(t, grid, 1, test.wantX)
+		})
+	}
+}
+
+func TestSeedPositionsZeroWidth(t *testing.T) {
+	for _, position := range []SeedPosition{SeedLeft, SeedCenter, SeedRight} {
+		grid := NewWithSeed(0, 3, 30, position)
+		grid.Step()
+		if grid.Alive(0, 0) {
+			t.Errorf("position %d: cell (0, 0) alive in zero-width grid", position)
+		}
+	}
+}
+
+func assertOnlyAlive(t *testing.T, grid *Elementary, y, wantX int) {
+	t.Helper()
+	for x := 0; x < grid.Width(); x++ {
+		want := x == wantX
+		if got := grid.Alive(x, y); got != want {
+			t.Errorf("cell (%d, %d): got %t, want %t", x, y, got, want)
+		}
+	}
+}
