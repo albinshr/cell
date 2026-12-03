@@ -13,12 +13,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version-file: go.mod
 
@@ -26,23 +27,28 @@ jobs:
         run: go test ./...
 
       - name: Release
-        uses: goreleaser/goreleaser-action@v6
+        uses: goreleaser/goreleaser-action@e435ccd777264be153ace6237001ef4d979d3a7a # v6
         with:
           distribution: goreleaser
-          version: latest
+          version: v2.20.3
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Checkout Homebrew tap
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: albinshr/homebrew-tap
+          token: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
+          path: tap
+
       - name: Update Homebrew formula
         env:
-          HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
           archive="https://github.com/albinshr/cell/archive/refs/tags/${TAG}.tar.gz"
           sha256="$(curl -fsSL "$archive" | shasum -a 256 | awk '{print $1}')"
 
-          git clone "https://x-access-token:${HOMEBREW_TAP_GITHUB_TOKEN}@github.com/albinshr/homebrew-tap.git" tap
           mkdir -p tap/Formula
           sed \
             -e "s/{{TAG}}/${TAG}/g" \
@@ -50,7 +56,6 @@ jobs:
             packaging/homebrew/cell.rb.template > tap/Formula/cell.rb
 
           cd tap
-          git checkout -B main
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Formula/cell.rb
@@ -59,4 +64,4 @@ jobs:
             exit 0
           fi
           git commit -m "Update cell to ${TAG}"
-          git push -u origin main
+          git push origin HEAD:main
