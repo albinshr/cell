@@ -8,11 +8,21 @@
 
 ## Install
 
+### Install script
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/albinshr/cell/main/install.sh | sh
+```
+
+Verifies the checksum and installs to `~/.local/bin`. Set `CELL_INSTALL_DIR` to install elsewhere.
+
 ### Homebrew
 
 ```sh
 brew install albinshr/tap/cell
 ```
+
+If macOS asks for a keychain password during install, click Deny. Homebrew is only looking for an optional GitHub login and the install still works.
 
 ### Go
 
@@ -23,6 +33,12 @@ go install github.com/albinshr/cell@latest
 ### Release binaries
 
 Download the latest archive for your operating system from [GitHub Releases](https://github.com/albinshr/cell/releases), extract it, and move `cell` somewhere in your `PATH`.
+
+To verify a download against its build provenance:
+
+```sh
+gh attestation verify <archive> --repo albinshr/cell
+```
 
 ### From source
 
