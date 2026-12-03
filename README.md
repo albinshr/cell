@@ -2,7 +2,7 @@
 
 *Cellular automata in your terminal.*
 
-![cell running rule 30 and Conway's Game of Life](assets/cell-demo.gif)
+![cell running Conway's Game of Life, rule 30, and rule 110 seeded at the right edge](assets/cell-demo.gif)
 
 `cell` turns simple rules into moving patterns. Run a random elementary automaton, pick any Wolfram rule from 0-255, or watch Conway's Game of Life. It draws with Braille dots, follows your terminal when it resizes, and speeds up as the pattern grows.
 
@@ -35,7 +35,7 @@ go install .
 ## Usage
 
 ```
-cell [life|0-255 [left|center|right]]
+cell [life | [0-255] [left|center|right]]
 ```
 
 | Command          | What it runs                              |
@@ -44,13 +44,14 @@ cell [life|0-255 [left|center|right]]
 | `cell 30`        | Wolfram elementary rule 30                |
 | `cell 90`        | Rule 90, with its sharp fractal triangles |
 | `cell 110`       | Rule 110, dense and unpredictable         |
+| `cell right`     | A random rule seeded at the right edge    |
 | `cell 30 right`  | Rule 30 seeded at the right edge          |
 | `cell 110 left`  | Rule 110 seeded at the left edge          |
 | `cell life`      | Conway's Game of Life                     |
 | `cell --help`    | Usage                                     |
 | `cell --version` | Version                                   |
 
-Elementary rules take an optional second argument, `left`, `center`, or `right`, which sets where the single starting cell goes. It defaults to `center`. `cell life` takes no position.
+Elementary rules take an optional position, `left`, `center`, or `right`, which sets where the single starting cell goes. It defaults to `center`. Leave out the rule number to get a random rule. `cell life` takes no position.
 
 ## Controls
 
