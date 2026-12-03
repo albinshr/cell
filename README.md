@@ -67,6 +67,8 @@ Elementary rules take an optional position, `left`, `center`, or `right`, which 
 
 ## Controls
 
+- `r` — restart the simulation
+
 Press `q` or `Ctrl-C` to quit.
 
 ## Why?
