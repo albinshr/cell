@@ -30,16 +30,6 @@ Verifies the checksum and installs to `~/.local/bin`. Set `CELL_INSTALL_DIR` to 
 go install github.com/albinshr/cell@latest
 ```
 
-### Release binaries
-
-Download the latest archive for your operating system from [GitHub Releases](https://github.com/albinshr/cell/releases), extract it, and move `cell` somewhere in your `PATH`.
-
-To verify a download against its build provenance:
-
-```sh
-gh attestation verify <archive> --repo albinshr/cell
-```
-
 ### From source
 
 ```sh
