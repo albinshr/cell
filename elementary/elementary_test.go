@@ -1,9 +1,9 @@
-package automata
+package elementary
 
 import "testing"
 
 func TestStepGeneratesRowsBelowFromRowAbove(t *testing.T) {
-	grid := NewElementary(5, 3, 2)
+	grid := New(5, 3, 2)
 
 	grid.Step()
 
@@ -19,7 +19,7 @@ func TestStepGeneratesRowsBelowFromRowAbove(t *testing.T) {
 }
 
 func TestOffscreenCellsAffectVisibleGeneration(t *testing.T) {
-	grid := NewElementary(1, 3, 30)
+	grid := New(1, 3, 30)
 
 	grid.Step()
 	grid.Step()
@@ -30,7 +30,7 @@ func TestOffscreenCellsAffectVisibleGeneration(t *testing.T) {
 }
 
 func TestInfiniteBackgroundSupportsDeadCellsBecomingAlive(t *testing.T) {
-	grid := NewElementary(3, 2, 255)
+	grid := New(3, 2, 255)
 
 	grid.Step()
 
@@ -42,7 +42,7 @@ func TestInfiniteBackgroundSupportsDeadCellsBecomingAlive(t *testing.T) {
 }
 
 func TestResizeKeepsWorldCellsCentered(t *testing.T) {
-	grid := NewElementary(5, 3, 30)
+	grid := New(5, 3, 30)
 
 	grid.Resize(3, 3)
 
@@ -55,7 +55,7 @@ func TestInfiniteRowMatchesWideReference(t *testing.T) {
 	steps := 80
 
 	for rule := 0; rule < 256; rule++ {
-		grid := NewElementary(1, steps+1, rule)
+		grid := New(1, steps+1, rule)
 		for step := 0; step < steps; step++ {
 			grid.Step()
 		}
@@ -98,7 +98,7 @@ func referenceRow(rule, steps int) []bool {
 }
 
 func TestMovingPatternKeepsCompactStorage(t *testing.T) {
-	grid := NewElementary(1, 6, 2)
+	grid := New(1, 6, 2)
 
 	for step := 0; step < 5; step++ {
 		grid.Step()
@@ -110,7 +110,7 @@ func TestMovingPatternKeepsCompactStorage(t *testing.T) {
 }
 
 func TestDeadPatternKeepsEmptyStorage(t *testing.T) {
-	grid := NewElementary(1, 3, 0)
+	grid := New(1, 3, 0)
 
 	grid.Step()
 
@@ -120,7 +120,7 @@ func TestDeadPatternKeepsEmptyStorage(t *testing.T) {
 }
 
 func TestRule0WritesDeadGenerationBelowSeed(t *testing.T) {
-	grid := NewElementary(5, 3, 0)
+	grid := New(5, 3, 0)
 
 	grid.Step()
 
@@ -132,7 +132,7 @@ func TestRule0WritesDeadGenerationBelowSeed(t *testing.T) {
 }
 
 func TestRule0ScrollsSeedOffTop(t *testing.T) {
-	grid := NewElementary(5, 2, 0)
+	grid := New(5, 2, 0)
 
 	grid.Step()
 	grid.Step()
@@ -147,7 +147,7 @@ func TestRule0ScrollsSeedOffTop(t *testing.T) {
 }
 
 func TestRule30WritesKnownFirstGeneration(t *testing.T) {
-	grid := NewElementary(5, 3, 30)
+	grid := New(5, 3, 30)
 
 	grid.Step()
 
@@ -160,12 +160,29 @@ func TestRule30WritesKnownFirstGeneration(t *testing.T) {
 }
 
 func TestRule30ReportsKnownOutputs(t *testing.T) {
-	grid := NewElementary(5, 3, 30)
+	grid := New(5, 3, 30)
 	want := [8]bool{false, false, false, true, true, true, true, false}
 
 	for i, output := range grid.Transitions() {
 		if output != want[i] {
 			t.Errorf("output %d: got %t, want %t", i, output, want[i])
 		}
+	}
+}
+
+func BenchmarkStepSimulationRule30(b *testing.B) {
+	grid := New(1, 1, 30)
+	for range 4096 {
+		grid.stepSimulation()
+	}
+
+	row := grid.row
+	background := grid.background
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		grid.row = row
+		grid.background = background
+		grid.stepSimulation()
 	}
 }

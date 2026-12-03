@@ -2,20 +2,39 @@ package main
 
 import (
 	"fmt"
+	"math/rand/v2"
 	"os"
 	"strconv"
 
-	"github.com/albinshr/cell/automata"
+	"github.com/albinshr/cell/elementary"
 	"github.com/albinshr/cell/life"
 	"github.com/albinshr/cell/ui"
 )
+
+var version = "dev"
 
 func main() {
 	if len(os.Args) > 2 {
 		usage()
 	}
 
-	if len(os.Args) == 1 || os.Args[1] == "life" {
+	if len(os.Args) == 2 {
+		switch os.Args[1] {
+		case "-h", "--help":
+			fmt.Fprintln(os.Stdout, "usage: cell [life|0-255]")
+			return
+		case "-v", "--version":
+			fmt.Printf("cell version %s\n", version)
+			return
+		}
+	}
+
+	argument, ok := automatonArgument(os.Args[1:], rand.IntN)
+	if !ok {
+		usage()
+	}
+
+	if argument == "life" {
 		if err := ui.Run(newLife); err != nil {
 			fmt.Fprintf(os.Stderr, "cell: %v\n", err)
 			os.Exit(1)
@@ -23,19 +42,31 @@ func main() {
 		return
 	}
 
-	if rule, ok := parseRule(os.Args[1]); ok {
-		newElementary := func(width, height int) ui.Grid {
-			return automata.NewElementary(width, height, rule)
-		}
-
-		if err := ui.Run(newElementary); err != nil {
-			fmt.Fprintf(os.Stderr, "cell: %v\n", err)
-			os.Exit(1)
-		}
-		return
+	rule, _ := parseRule(argument)
+	newElementary := func(width, height int) ui.Grid {
+		return elementary.New(width, height, rule)
 	}
 
-	usage()
+	if err := ui.Run(newElementary); err != nil {
+		fmt.Fprintf(os.Stderr, "cell: %v\n", err)
+		os.Exit(1)
+	}
+}
+
+func automatonArgument(arguments []string, randomInt func(int) int) (string, bool) {
+	if len(arguments) == 0 {
+		return strconv.Itoa(randomInt(256)), true
+	}
+
+	argument := arguments[0]
+	if argument == "life" {
+		return argument, true
+	}
+	if _, ok := parseRule(argument); ok {
+		return argument, true
+	}
+
+	return "", false
 }
 
 func usage() {

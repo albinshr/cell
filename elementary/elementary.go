@@ -1,4 +1,4 @@
-package automata
+package elementary
 
 type Elementary struct {
 	width      int
@@ -16,7 +16,7 @@ type bitRow struct {
 	offset int
 }
 
-func NewElementary(width, height, rule int) *Elementary {
+func New(width, height, rule int) *Elementary {
 	grid := &Elementary{
 		width:      width,
 		height:     height,
@@ -170,20 +170,85 @@ func (g *Elementary) stepSimulation() {
 		return
 	}
 
-	next := newBitRow(g.row.length+2, g.row.offset-1)
-	for i := 0; i < next.length; i++ {
-		x := next.offset + i
-		left := g.row.valueAt(x-1, g.background)
-		center := g.row.valueAt(x, g.background)
-		right := g.row.valueAt(x+1, g.background)
+	nextLength := g.row.length + 2
+	next := newBitRow(nextLength, g.row.offset-1)
 
-		if g.child(left, center, right) {
-			next.setBit(i)
+	for wordIndex := range next.words {
+		center := shiftedLeftAt(g.row.words, wordIndex, 1)
+		left := shiftedLeftAt(g.row.words, wordIndex, 2)
+		right := wordAt(g.row.words, wordIndex)
+
+		if g.background {
+			center |= bitInWord(0, wordIndex) | bitInWord(nextLength-1, wordIndex)
+			left |= bitInWord(0, wordIndex) | bitInWord(1, wordIndex)
+			right |= bitInWord(g.row.length, wordIndex) | bitInWord(g.row.length+1, wordIndex)
 		}
+
+		next.words[wordIndex] = applyRuleWord(g.rule, left, center, right)
+	}
+
+	if nextLength%64 != 0 {
+		next.words[len(next.words)-1] &= (uint64(1) << uint(nextLength%64)) - 1
 	}
 
 	g.row = next.trimmed(nextBackground)
 	g.background = nextBackground
+}
+
+func shiftedLeftAt(words []uint64, index int, shift uint) uint64 {
+	var value uint64
+	if index < len(words) {
+		value = words[index] << shift
+	}
+	if index > 0 && index-1 < len(words) {
+		value |= words[index-1] >> (64 - shift)
+	}
+	return value
+}
+
+func wordAt(words []uint64, index int) uint64 {
+	if index >= len(words) {
+		return 0
+	}
+	return words[index]
+}
+
+func bitInWord(position, wordIndex int) uint64 {
+	bitIndex := position - wordIndex*64
+	if bitIndex < 0 || bitIndex >= 64 {
+		return 0
+	}
+	return uint64(1) << uint(bitIndex)
+}
+
+func applyRuleWord(rule int, left, center, right uint64) uint64 {
+	output := uint64(0)
+
+	for neighborhood := 0; neighborhood < 8; neighborhood++ {
+		if rule&(1<<neighborhood) == 0 {
+			continue
+		}
+
+		term := ^uint64(0)
+		if neighborhood&4 != 0 {
+			term &= left
+		} else {
+			term &= ^left
+		}
+		if neighborhood&2 != 0 {
+			term &= center
+		} else {
+			term &= ^center
+		}
+		if neighborhood&1 != 0 {
+			term &= right
+		} else {
+			term &= ^right
+		}
+		output |= term
+	}
+
+	return output
 }
 
 func (g *Elementary) writeVisibleRow(y int) {
