@@ -86,14 +86,14 @@ func (plainGrid) Alive(int, int) bool { return false }
 func (plainGrid) Step()               {}
 
 func TestHelpLineWithoutRule(t *testing.T) {
-	if got, want := helpLine(plainGrid{}), " q quit "; got != want {
+	if got, want := helpLine(plainGrid{}), " r restart  q quit "; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
 func TestHelpLineShowsRuleNumberAndLegend(t *testing.T) {
 	got := helpLine(elementary.New(8, 8, 30))
-	want := " q quit   rule 30   ■■■→□ ■■□→□ ■□■→□ ■□□→■ □■■→■ □■□→■ □□■→■ □□□→□ "
+	want := " r restart  q quit   rule 30   ■■■→□ ■■□→□ ■□■→□ ■□□→■ □■■→■ □■□→■ □□■→■ □□□→□ "
 
 	if got != want {
 		t.Errorf("got %q, want %q", got, want)

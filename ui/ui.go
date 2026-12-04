@@ -27,7 +27,7 @@ const (
 	statusStyle    = "\x1b[0;7m"
 	resetStyle     = "\x1b[0m"
 
-	helpText  = " q quit"
+	helpText  = " r restart  q quit"
 	helpGap   = "   "
 	helpLines = 1
 
@@ -126,6 +126,15 @@ func Run(newGrid GridFactory) error {
 			if !ok || key == 'q' || key == ctrlC {
 				return nil
 			}
+			if key == 'r' {
+				grid = newGrid(grid.Width(), grid.Height())
+				start = time.Now()
+				interval, _ = framePace(0)
+				timer.Reset(interval)
+				screen.previous = nil
+				screen.render(grid, showHelp)
+			}
+
 		case <-timer.C:
 			interval, steps := framePace(time.Since(start))
 			timer.Reset(interval)
@@ -146,6 +155,7 @@ func Run(newGrid GridFactory) error {
 			screen.render(grid, showHelp)
 		}
 	}
+
 }
 
 func boardSize() (width, height int, showHelp bool, err error) {
