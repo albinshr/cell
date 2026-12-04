@@ -3,6 +3,7 @@ package ui
 import (
 	"errors"
 	"fmt"
+	"math"
 	"os"
 	"strconv"
 	"strings"
@@ -12,14 +13,12 @@ import (
 )
 
 const (
-	initialTicksPerSecond = 8
-	maximumTicksPerSecond = 30
+	initialGenerationsPerSecond = 8
+	maximumGenerationsPerSecond = 960
+	frameRate                   = 60
 
-	speedupPerStepNumerator   = 101
-	speedupPerStepDenominator = 100
-
-	initialTickInterval = time.Second / initialTicksPerSecond
-	minimumTickInterval = time.Second / maximumTicksPerSecond
+	// Early on, the generation rate doubles about this often.
+	speedupDoublingTime = 3 * time.Second
 
 	deadCell = " "
 
@@ -54,26 +53,19 @@ type Grid interface {
 // GridFactory creates an automaton that fits the current terminal.
 type GridFactory func(width, height int) Grid
 
-type tickPacer struct {
-	interval time.Duration
+// generationRate eases from the initial to the maximum rate along an S-curve.
+func generationRate(elapsed time.Duration) float64 {
+	growth := math.Ln2 * elapsed.Seconds() / speedupDoublingTime.Seconds()
+	return maximumGenerationsPerSecond / (1 + (maximumGenerationsPerSecond/initialGenerationsPerSecond-1)*math.Exp(-growth))
 }
 
-func newTickPacer() tickPacer {
-	return tickPacer{interval: initialTickInterval}
-}
-
-func (p *tickPacer) next() time.Duration {
-	interval := p.interval
-	if interval <= minimumTickInterval {
-		return minimumTickInterval
-	}
-
-	p.interval = interval * speedupPerStepDenominator / speedupPerStepNumerator
-	if p.interval < minimumTickInterval {
-		p.interval = minimumTickInterval
-	}
-
-	return interval
+// framePace returns how long to wait before the next frame and how many
+// generations to step in it. Past the frame rate it steps several generations
+// per frame instead of drawing faster.
+func framePace(elapsed time.Duration) (time.Duration, int) {
+	rate := generationRate(elapsed)
+	steps := int(math.Ceil(rate / frameRate))
+	return time.Duration(float64(steps) / rate * float64(time.Second)), steps
 }
 
 type transitionProvider interface {
@@ -121,8 +113,9 @@ func Run(newGrid GridFactory) error {
 	grid := newGrid(width, height)
 	screen := &renderer{style: cellStyle(os.Getenv("NO_COLOR"))}
 	keys := readKeys()
-	pacer := newTickPacer()
-	timer := time.NewTimer(pacer.next())
+	start := time.Now()
+	interval, _ := framePace(0)
+	timer := time.NewTimer(interval)
 	defer timer.Stop()
 
 	screen.render(grid, showHelp)
@@ -134,7 +127,8 @@ func Run(newGrid GridFactory) error {
 				return nil
 			}
 		case <-timer.C:
-			timer.Reset(pacer.next())
+			interval, steps := framePace(time.Since(start))
+			timer.Reset(interval)
 
 			width, height, showHelp, err := boardSize()
 			if err != nil {
@@ -146,7 +140,9 @@ func Run(newGrid GridFactory) error {
 				fmt.Print(clearScreen)
 			}
 
-			grid.Step()
+			for range steps {
+				grid.Step()
+			}
 			screen.render(grid, showHelp)
 		}
 	}

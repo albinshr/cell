@@ -3,6 +3,7 @@ package ui
 import (
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/albinshr/cell/elementary"
 )
@@ -38,35 +39,41 @@ func TestRuleTransitionLegendShowsLiveOutputs(t *testing.T) {
 	}
 }
 
-func TestTickPacerAcceleratesSlowly(t *testing.T) {
-	pacer := newTickPacer()
+func TestFramePaceStartsAtInitialRate(t *testing.T) {
+	interval, steps := framePace(0)
 
-	first := pacer.next()
-	second := pacer.next()
-
-	if first != initialTickInterval {
-		t.Errorf("first interval = %v, want %v", first, initialTickInterval)
+	if steps != 1 {
+		t.Errorf("steps = %d, want 1", steps)
 	}
-	if second >= first {
-		t.Errorf("second interval = %v, want less than %v", second, first)
-	}
-
-	want := initialTickInterval * speedupPerStepDenominator / speedupPerStepNumerator
-	if second != want {
-		t.Errorf("second interval = %v, want %v", second, want)
+	if want := time.Second / initialGenerationsPerSecond; interval != want {
+		t.Errorf("interval = %v, want %v", interval, want)
 	}
 }
 
-func TestTickPacerCapsAtMaximumSpeed(t *testing.T) {
-	pacer := newTickPacer()
-	interval := initialTickInterval
+func TestGenerationRateRisesAlongSCurveToCap(t *testing.T) {
+	previous := generationRate(0)
 
-	for range 30000 {
-		interval = pacer.next()
+	for elapsed := 100 * time.Millisecond; elapsed <= 2*time.Minute; elapsed += 100 * time.Millisecond {
+		rate := generationRate(elapsed)
+		if rate <= previous || rate > maximumGenerationsPerSecond {
+			t.Fatalf("rate at %v = %v, want above %v and at most %v", elapsed, rate, previous, maximumGenerationsPerSecond)
+		}
+		previous = rate
 	}
 
-	if interval != minimumTickInterval {
-		t.Errorf("interval = %v, want capped at %v", interval, minimumTickInterval)
+	if previous < maximumGenerationsPerSecond*0.99 {
+		t.Errorf("rate after 2m = %v, want near %v", previous, maximumGenerationsPerSecond)
+	}
+}
+
+func TestFramePaceBatchesGenerationsPastFrameRate(t *testing.T) {
+	interval, steps := framePace(2 * time.Minute)
+
+	if steps != maximumGenerationsPerSecond/frameRate {
+		t.Errorf("steps = %d, want %d", steps, maximumGenerationsPerSecond/frameRate)
+	}
+	if minimum := time.Second / frameRate; interval < minimum-time.Millisecond {
+		t.Errorf("interval = %v, want at least about %v", interval, minimum)
 	}
 }
 
