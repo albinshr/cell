@@ -2,7 +2,10 @@
 
 *Cellular automata in your terminal.*
 
-![cell running Conway's Game of Life, rule 30, and rule 110 seeded at the right edge](assets/cell-demo.gif)
+<p align="center">
+  <img src="assets/cell-demo.gif" alt="cell running Conway's Game of Life, rule 30, and rule 110 seeded at the right edge" width="49%">
+  <img src="assets/cell30.gif" alt="cell running rule 30 full screen" width="49%">
+</p>
 
 `cell` turns simple rules into moving patterns. Run a random elementary automaton, pick any Wolfram rule from 0-255, or watch Conway's Game of Life. It draws with Braille dots, follows your terminal when it resizes, and speeds up as the pattern grows.
 
