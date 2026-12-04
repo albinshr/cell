@@ -117,3 +117,30 @@ func TestCellStyleRespectsNoColor(t *testing.T) {
 		t.Errorf("NO_COLOR=1: got %q, want %q", got, plainCellStyle)
 	}
 }
+
+func TestCellStyleSelectsNamedColor(t *testing.T) {
+	tests := []struct {
+		color string
+		want  string
+	}{
+		{"red", "\x1b[0;31m"},
+		{"cyan", "\x1b[0;36m"},
+		{"white", "\x1b[0;37m"},
+		{" CYAN ", "\x1b[0;36m"},
+		{"not-a-color", colorCellStyle},
+	}
+
+	for _, test := range tests {
+		t.Run(test.color, func(t *testing.T) {
+			if got := cellStyle("", test.color); got != test.want {
+				t.Errorf("got %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
+func TestCellStyleNoColorOverridesCellColor(t *testing.T) {
+	if got := cellStyle("1", "red"); got != plainCellStyle {
+		t.Errorf("got %q, want %q", got, plainCellStyle)
+	}
+}
