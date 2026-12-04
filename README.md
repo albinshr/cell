@@ -71,6 +71,14 @@ Elementary rules take an optional position, `left`, `center`, or `right`, which 
 
 Press `q` or `Ctrl-C` to quit.
 
+Set `CELL_COLOR` to `black`, `red`, `green`, `yellow`, `blue`, `magenta`, `cyan`, or `white` to change the live-cell color. For example:
+
+```sh
+CELL_COLOR=cyan cell life
+```
+
+`NO_COLOR=1` still disables cell colors and takes precedence over `CELL_COLOR`.
+
 ## Why?
 
 It looks cool and I was bored

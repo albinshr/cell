@@ -41,6 +41,17 @@ const (
 	brailleBase   = 0x2800
 )
 
+var namedCellColors = map[string]string{
+	"black":   "\x1b[0;30m",
+	"red":     "\x1b[0;31m",
+	"green":   colorCellStyle,
+	"yellow":  "\x1b[0;33m",
+	"blue":    "\x1b[0;34m",
+	"magenta": "\x1b[0;35m",
+	"cyan":    "\x1b[0;36m",
+	"white":   "\x1b[0;37m",
+}
+
 // Grid is the small interface the terminal UI needs from any automaton.
 type Grid interface {
 	Width() int
@@ -111,7 +122,7 @@ func Run(newGrid GridFactory) error {
 	defer fmt.Print(exitScreen)
 
 	grid := newGrid(width, height)
-	screen := &renderer{style: cellStyle(os.Getenv("NO_COLOR"))}
+	screen := &renderer{style: cellStyle(os.Getenv("NO_COLOR"), os.Getenv("CELL_COLOR"))}
 	keys := readKeys()
 	start := time.Now()
 	interval, _ := framePace(0)
@@ -254,9 +265,15 @@ func helpLine(grid Grid) string {
 }
 
 // cellStyle colors live cells unless NO_COLOR is set to a non-empty value.
-func cellStyle(noColor string) string {
+// An optional CELL_COLOR name selects the ANSI color; unknown names use green.
+func cellStyle(noColor string, cellColor ...string) string {
 	if noColor != "" {
 		return plainCellStyle
+	}
+	if len(cellColor) > 0 {
+		if style, ok := namedCellColors[strings.ToLower(strings.TrimSpace(cellColor[0]))]; ok {
+			return style
+		}
 	}
 	return colorCellStyle
 }
