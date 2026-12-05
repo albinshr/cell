@@ -1,5 +1,7 @@
 # cell
 
+[![prompts](https://howmanyprompts.dev/github/albinshr/cell.svg)](https://howmanyprompts.dev/github/albinshr/cell)
+
 *Cellular automata in your terminal.*
 
 <p align="center">
