@@ -137,6 +137,7 @@ func TestAutomatonArgumentRejectsInvalidSeedPositions(t *testing.T) {
 		{[]string{"life", "center"}, "life does not take a seed position"},
 		{[]string{"life", "right"}, "life does not take a seed position"},
 		{[]string{"life", "right", "extra"}, "too many arguments"},
+		{[]string{"brain", "left"}, "brain does not take a seed position"},
 	}
 
 	for _, test := range tests {
@@ -160,5 +161,15 @@ func TestRandomSelectionCanReachEveryRule(t *testing.T) {
 		if _, ok := parseRule(got.name); !ok {
 			t.Errorf("rule %d: got invalid elementary rule %q", rule, got.name)
 		}
+	}
+}
+
+func TestAutomatonArgumentAcceptsBrain(t *testing.T) {
+	got, err := automatonArgument([]string{"brain"}, nil)
+	if err != nil {
+		t.Fatalf("got error %v, want valid", err)
+	}
+	if got.name != "brain" {
+		t.Errorf("got %q, want brain", got.name)
 	}
 }

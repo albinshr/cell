@@ -7,6 +7,7 @@ import (
 	"os"
 	"strconv"
 
+	"github.com/albinshr/cell/brain"
 	"github.com/albinshr/cell/elementary"
 	"github.com/albinshr/cell/life"
 	"github.com/albinshr/cell/ui"
@@ -14,11 +15,12 @@ import (
 
 var version = "dev"
 
-const synopsis = "usage: cell [life | [0-255] [left|center|right]]"
+const synopsis = "usage: cell [life | brain | [0-255] [left|center|right]]"
 
 const help = synopsis + `
 
   life               run Conway's Game of Life
+  brain              run Brian's Brain
   0-255              run that elementary rule (random if omitted)
   left|center|right  where the rule's seed cell starts (default center)
   -h, --help         show this help
@@ -50,20 +52,20 @@ func main() {
 		usage()
 	}
 
-	if selection.name == "life" {
-		if err := ui.Run(newLife); err != nil {
-			fmt.Fprintf(os.Stderr, "cell: %v\n", err)
-			os.Exit(1)
+	var newGrid ui.GridFactory
+	switch selection.name {
+	case "life":
+		newGrid = newLife
+	case "brain":
+		newGrid = newBrain
+	default:
+		rule, _ := parseRule(selection.name)
+		newGrid = func(width, height int) ui.Grid {
+			return elementary.NewWithSeed(width, height, rule, selection.seedPosition)
 		}
-		return
 	}
 
-	rule, _ := parseRule(selection.name)
-	newElementary := func(width, height int) ui.Grid {
-		return elementary.NewWithSeed(width, height, rule, selection.seedPosition)
-	}
-
-	if err := ui.Run(newElementary); err != nil {
+	if err := ui.Run(newGrid); err != nil {
 		fmt.Fprintf(os.Stderr, "cell: %v\n", err)
 		os.Exit(1)
 	}
@@ -86,15 +88,15 @@ func automatonArgument(arguments []string, randomInt func(int) int) (automatonSe
 		selection.seedPosition = position
 		return selection, nil
 	}
-	if argument == "life" {
+	if argument == "life" || argument == "brain" {
 		selection.name = argument
 		if len(arguments) == 2 {
-			return selection, errors.New("life does not take a seed position")
+			return selection, fmt.Errorf("%s does not take a seed position", argument)
 		}
 		return selection, nil
 	}
 	if _, ok := parseRule(argument); !ok {
-		return selection, fmt.Errorf("unknown automaton %q (want life or a rule 0-255)", argument)
+		return selection, fmt.Errorf("unknown automaton %q (want life, brain, or a rule 0-255)", argument)
 	}
 
 	selection.name = argument
@@ -135,4 +137,8 @@ func parseRule(argument string) (int, bool) {
 
 func newLife(width, height int) ui.Grid {
 	return life.NewRandom(width, height)
+}
+
+func newBrain(width, height int) ui.Grid {
+	return brain.NewRandom(width, height)
 }
